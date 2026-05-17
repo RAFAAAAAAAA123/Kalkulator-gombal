@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Calculator</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+        }
+
+        .calculator-box {
+            background-color: #22252d;
+            padding: 20px;
+            border-radius: 30px;
+            box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.3);
+            width: 300px;
+        }
+
+        .screen {
+            background-color: #2b2f3a;
+            color: #ffffff;
+            width: 100%;
+            height: 80px;
+            border: none;
+            border-radius: 20px;
+            text-align: right;
+            padding: 10px 20px;
+            font-size: 2rem;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            padding: 20px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            background-color: #292d36;
+            color: #abe7db;
+            transition: 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .operator {
+            color: #eb7e7b;
+        }
+
+        .equal {
+            background-color: #eb7e7b;
+            color: white;
+            border-radius: 40px;
+            grid-column: span 2;
+        }
+
+        /* TAMPILAN KEJUTAN BARU */
+        .surprise-container {
+            display: none; /* Tersembunyi di awal */
+            width: 90%;
+            max-width: 450px;
+            background-color: #ffffff;
+            padding: 40px 30px;
+            border-radius: 25px;
+            box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .surprise-title {
+            font-size: 2rem;
+            color: #eb7e7b;
+            font-weight: bold;
+            margin-bottom: 25px;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 1s ease;
+        }
+
+        /* Efek muncul judul */
+        .surprise-title.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Area Teks Kalimat */
+        .sentence-box {
+            min-height: 80px; /* Menjaga space agar box tidak naik turun saat teks ganti */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .love-sentence {
+            font-size: 1.3rem;
+            color: #555;
+            font-weight: 500;
+            line-height: 1.6;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        /* Efek memudar masuk untuk kalimat */
+        .love-sentence.fade-in {
+            opacity: 1;
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Area Kalkulator -->
+    <div class="calculator-box" id="calcBox">
+        <input type="text" class="screen" id="display" readonly value="0">
+        <div class="buttons">
+            <button onclick="clearScreen()" class="operator">C</button>
+            <button onclick="appendValue('/')" class="operator">/</button>
+            <button onclick="appendValue('*')" class="operator">x</button>
+            <button onclick="appendValue('-')" class="operator">-</button>
+            
+            <button onclick="appendValue('7')">7</button>
+            <button onclick="appendValue('8')">8</button>
+            <button onclick="appendValue('9')">9</button>
+            <button onclick="appendValue('+')" class="operator">+</button>
+            
+            <button onclick="appendValue('4')">4</button>
+            <button onclick="appendValue('5')">5</button>
+            <button onclick="appendValue('6')">6</button>
+            <button onclick="appendValue('.')">.</button>
+            
+            <button onclick="appendValue('1')">1</button>
+            <button onclick="appendValue('2')">2</button>
+            <button onclick="appendValue('3')">3</button>
+            <button onclick="appendValue('0')">0</button>
+            
+            <button onclick="triggerSurprise()" class="equal">=</button>
+        </div>
+    </div>
+
+    <!-- Area Kejutan Kalimat Bergantian -->
+    <div class="surprise-container" id="surpriseBox">
+        <div class="surprise-title" id="loveTitle">Hello, my world! ❤️</div>
+        <div class="sentence-box">
+            <div class="love-sentence" id="loveText"></div>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let calcBox = document.getElementById('calcBox');
+        let surpriseBox = document.getElementById('surpriseBox');
+        let loveTitle = document.getElementById('loveTitle');
+        let loveText = document.getElementById('loveText');
+
+        // Daftar kalimat gombalan yang akan muncul bergantian
+        const sentences = [
+            "I tried to calculate my feelings for you...",
+            "...but the numbers completely ran out.",
+            "You are the only constant in my chaotic universe.",
+            "Even the most complex equations could never define how much you mean to me.",
+            "If spaces and times are relative...",
+            "...my love for you remains completely absolute. ✨"
+        ];
+
+        let currentSentenceIndex = 0;
+
+        function appendValue(val) {
+            if (display.value === '0') {
+                display.value = val;
+            } else {
+                display.value += val;
+            }
+        }
+
+        function clearScreen() {
+            display.value = '0';
+        }
+
+        function triggerSurprise() {
+            // 1. Sembunyikan kalkulator
+            calcBox.style.display = 'none';
+            
+            // 2. Munculkan container kejutan
+            surpriseBox.style.display = 'block';
+            
+            // 3. Munculkan judul "Hello, my world!" setelah jeda singkat
+            setTimeout(() => {
+                loveTitle.classList.add('show');
+                // Mulai mainkan kalimat pertama
+                showNextSentence();
+            }, 400);
+        }
+
+        function showNextSentence() {
+            if (currentSentenceIndex < sentences.length) {
+                // Set teks kalimat saat ini
+                loveText.innerHTML = sentences[currentSentenceIndex];
+                
+                // Efek Fade In (muncul)
+                loveText.classList.add('fade-in');
+                
+                // Tunggu 3.5 detik untuk membaca kalimat ini
+                setTimeout(() => {
+                    // Efek Fade Out (menghilang) sebelum ganti kalimat
+                    loveText.classList.remove('fade-in');
+                    
+                    // Tunggu efek fade out selesai (0.8 detik), lalu panggil kalimat berikutnya
+                    setTimeout(() => {
+                        currentSentenceIndex++;
+                        showNextSentence();
+                    }, 800);
+                    
+                }, 3500); 
+            } else {
+                // Jika semua kalimat sudah selesai, tampilkan kembali kalimat terakhir secara permanen
+                loveText.innerHTML = sentences[sentences.length - 1];
+                loveText.classList.add('fade-in');
+            }
+        }
+    </script>
+
+</body>
+</html>
